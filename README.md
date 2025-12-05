@@ -24,27 +24,26 @@
 ## 🏗️ Архитектура
 
 src/
-├── index.php                    # Главный файл приложения
-├── config/                      # Конфигурационные файлы
-│   ├── database.php            # Настройки базы данных
-│   └── cache.php               # Настройки кэширования
-├── classes/                     # Классы приложения (MVC)
-│   ├── Database.php            # Работа с БД (Singleton)
-│   ├── Cache.php               # Кэширование через Memcached
-│   ├── NewsParser.php          # Парсер RSS-лент
-│   ├── NewsRepository.php      # Репозиторий новостей
-│   └── Router.php              # Маршрутизатор
-├── cron/                        # Cron-скрипты
-│   ├── update_news.php         # Обновление новостей
-│   └── clear_cache.php         # Очистка кэша
-├── templates/                   # HTML шаблоны
-│   ├── header.php              # Шапка сайта
-│   ├── footer.php              # Подвал сайта
-│   └── news_list.php           # Список новостей
-└── assets/                      # Статические ресурсы
-    ├── css/                    # Стили
-    └── js/                     # JavaScript
-
+├── index.php
+├── config/
+│   ├── database.php
+│   └── cache.php
+├── classes/
+│   ├── Database.php
+│   ├── Cache.php
+│   ├── NewsParser.php
+│   ├── NewsRepository.php
+│   └── Router.php
+├── cron/
+│   ├── update_news.php
+│   └── clear_cache.php
+├── templates/
+│   ├── header.php
+│   ├── footer.php
+│   └── news_list.php
+└── assets/
+    ├── css/
+    └── js/
 ---
 
 ## 📋 Требования
