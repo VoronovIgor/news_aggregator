@@ -1,0 +1,99 @@
+version: '3'
+
+networks:
+  news_aggregator_network:
+    driver: bridge
+
+services:
+  nginx:
+    container_name: nginx_${CONTAINER_NAME}
+    build:
+      context: ./dockerfiles
+      dockerfile: nginx.dockerfile
+    ports:
+      - "${NGINX_PORT}:80"
+    volumes:
+      - ./src:/var/www/html:delegated
+    depends_on:
+      - php
+      - mysql
+      - memcached
+    networks:
+      - news_aggregator_network
+    environment:
+      TZ: ${TZ}
+    restart: unless-stopped
+
+  php:
+    container_name: php_${CONTAINER_NAME}
+    build:
+      context: ./dockerfiles
+      dockerfile: php.dockerfile
+    image: php-news-aggregator:latest
+    volumes:
+      - ./src:/var/www/html:delegated
+      - ./dockerfiles/php/conf.d/local.ini:/usr/local/etc/php/conf.d/local.ini
+    networks:
+      - news_aggregator_network
+    environment:
+      TZ: ${TZ}
+      DB_HOST: mysql
+      DB_NAME: ${MYSQL_DATABASE}
+      DB_USER: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      MEMCACHED_HOST: memcached
+    depends_on:
+      - mysql
+      - memcached
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_${CONTAINER_NAME}
+    restart: unless-stopped
+    ports:
+      - "${MYSQL_PORT}:3306"
+    volumes:
+      - ./mysql_data:/var/lib/mysql
+      - ./dockerfiles/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    networks:
+      - news_aggregator_network
+    command: 
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=256M
+
+  memcached:
+    image: memcached:alpine
+    container_name: memcached_${CONTAINER_NAME}
+    restart: unless-stopped
+    ports:
+      - "${MEMCACHED_PORT}:11211"
+    networks:
+      - news_aggregator_network
+    command: 
+      - memcached
+      - -m ${MEMCACHED_MEMORY:-64}
+      - -v
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin_${CONTAINER_NAME}
+    depends_on:
+      - mysql
+    ports:
+      - "${PHPMYADMIN_PORT}:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      UPLOAD_LIMIT: ${PHPMYADMIN_UPLOAD_LIMIT}
+    networks:
+      - news_aggregator_network
+    restart: unless-stopped
