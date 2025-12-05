@@ -24,20 +24,26 @@
 ## 🏗️ Архитектура
 
 src/
-├── index.php
-├── config/
-├── classes/
-│ ├── Database.php
-│ ├── Cache.php
-│ ├── NewsParser.php
-│ ├── NewsRepository.php
-│ └── Router.php
-├── cron/
-│ ├── update_news.php
-│ └── clear_cache.php
-├── templates/
-└── assets/
-
+├── index.php                    # Главный файл приложения
+├── config/                      # Конфигурационные файлы
+│   ├── database.php            # Настройки базы данных
+│   └── cache.php               # Настройки кэширования
+├── classes/                     # Классы приложения (MVC)
+│   ├── Database.php            # Работа с БД (Singleton)
+│   ├── Cache.php               # Кэширование через Memcached
+│   ├── NewsParser.php          # Парсер RSS-лент
+│   ├── NewsRepository.php      # Репозиторий новостей
+│   └── Router.php              # Маршрутизатор
+├── cron/                        # Cron-скрипты
+│   ├── update_news.php         # Обновление новостей
+│   └── clear_cache.php         # Очистка кэша
+├── templates/                   # HTML шаблоны
+│   ├── header.php              # Шапка сайта
+│   ├── footer.php              # Подвал сайта
+│   └── news_list.php           # Список новостей
+└── assets/                      # Статические ресурсы
+    ├── css/                    # Стили
+    └── js/                     # JavaScript
 
 ---
 
@@ -110,12 +116,6 @@ idx_source
 idx_active
 FULLTEXT idx_search
 
-### Конфигурация
-config/cache.php
-define('MEMCACHED_HOST', 'memcached');
-define('MEMCACHED_PORT', 11211);
-define('CACHE_PREFIX', 'news_aggregator_');
-define('CACHE_TTL', 3600);
 
 ## ⏱ Cron-задачи
 | Скрипт          | Интервал       |
@@ -128,9 +128,7 @@ docker-compose exec php php cron/update_news.php
 docker-compose exec php php cron/clear_cache.php
 
 
-### Администрирование
-/admin/update-news?password=admin123
-/admin/clear-cache?password=admin123
+
 
 ### 🔧 Стек технологий
 Backend
